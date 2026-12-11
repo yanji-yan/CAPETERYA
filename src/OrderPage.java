@@ -365,16 +365,23 @@ public class OrderPage extends JPanel {
             return;
         }
 
-        String name = JOptionPane.showInputDialog(this,
-                "Enter your name for the queue:", "Join the Queue", JOptionPane.QUESTION_MESSAGE);
-        if (name == null) {
-            return;
-        }
+        String name;
+        while (true) {
+            name = JOptionPane.showInputDialog(this,
+                    "Enter your name for the queue:", "Join the Queue", JOptionPane.QUESTION_MESSAGE);
+            if (name == null) {
+                return;
+            }
 
-        name = Order.clean(name).trim();
-        if (name.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter your name so we can call you.");
-            return;
+            name = Order.clean(name).trim();
+            if (name.isEmpty()) {
+                JOptionPane.showMessageDialog(this, "Please enter your name so we can call you.");
+            } else if (!isValidName(name)) {
+                JOptionPane.showMessageDialog(this,
+                        "Please use letters only (spaces, . ' - are okay), up to 30 characters.");
+            } else {
+                break;
+            }
         }
 
         Order ticket = queue.place(cart, name);
@@ -382,6 +389,12 @@ public class OrderPage extends JPanel {
         refreshCart();
 
         showTicket(ticket);
+    }
+
+    // REGEX: \p{L} = any letter (also accepts ñ, é...). The name must start with a letter, then can have
+    // letters, spaces, dots, apostrophes or hyphens. {0,29} keeps the whole name at 30 characters or less
+    private boolean isValidName(String name) {
+        return name.matches("\\p{L}[\\p{L} .'-]{0,29}");
     }
 
     private void showTicket(Order order) {
@@ -500,4 +513,3 @@ public class OrderPage extends JPanel {
         }
     }
 }
-
